@@ -1,0 +1,198 @@
+/* Font and Base Styling */
+body {
+    margin: 0;
+    font-family: 'Poppins', 'Open Sans', sans-serif;
+    background-color: #f5f5f5;
+    color: #0b3027;
+}
+
+/* Layout Wrapper */
+.layout {
+    display: flex;
+    width: 100%;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 250px;
+    background-color: #0b3027;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 1.5rem;
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+}
+
+.sidebar-logo {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.sidebar-logo img {
+    width: 60px;
+    height: 60px;
+}
+
+.sidebar-logo h2 {
+    font-size: 1.3rem;
+    color: #f0950b;
+    margin-top: 0.5rem;
+    font-weight: 600;
+}
+
+/* Sidebar Navigation */
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+}
+
+.sidebar-nav ul {
+    list-style: none;
+    padding: 0;
+    width: 100%;
+}
+
+.sidebar-nav li {
+    width: 100%;
+}
+
+.sidebar-nav a {
+    display: block;
+    padding: 0.9rem 1rem;
+    color: #ffffffcc;
+    text-decoration: none;
+    font-weight: 500;
+    transition: background 0.3s, color 0.3s;
+}
+
+.sidebar-nav a:hover {
+    background-color: #408f52;
+    color: #fff;
+}
+
+.sidebar-nav a.active {
+    background-color: #f0950b;
+    color: #fff;
+}
+
+/* 🔴 Logout Section (Added) */
+.sidebar-logout {
+    margin-top: auto;
+    padding: 1rem;
+    width: 100%;
+}
+
+.logout-btn {
+    display: block;
+    text-align: center;
+    background-color: #fb5e2a;
+    color: white;
+    padding: 0.6rem;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: background 0.3s;
+}
+
+.logout-btn:hover {
+    background-color: #f0950b;
+}
+
+/* Content Section */
+.content {
+    flex: 1;
+    background-color: white;
+    border-top-left-radius: 10px;
+    padding: 2rem;
+    overflow-y: auto;
+}
+
+/* Top Bar */
+.topbar {
+    background-color: #fb5e2a;
+    color: white;
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+}
+
+.topbar h1 {
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+/* Page Body */
+.page-body {
+    background: #fff;
+    border-radius: 10px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+/* Buttons */
+.btn, button {
+    display: inline-block;
+    background-color: #408f52;
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background 0.3s;
+}
+
+.btn:hover, button:hover {
+    background-color: #f0950b;
+}
+
+.btn-sm {
+    padding: 0.3rem 0.6rem;
+    font-size: 0.9rem;
+}
+
+.btn-sm.delete {
+    background-color: #fb5e2a;
+}
+
+.btn-sm.delete:hover {
+    background-color: #f0950b;
+}
+
+/* Tables */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+    font-size: 0.95rem;
+}
+
+th, td {
+    border-bottom: 1px solid #ddd;
+    padding: 0.75rem 1rem;
+    text-align: left;
+}
+
+th {
+    background-color: #408f52;
+    color: white;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+tr:hover {
+    background-color: #f9f9f9;
+}
+
+/* Auth pages (login / register) */
+.auth-page {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}

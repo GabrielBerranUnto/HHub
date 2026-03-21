@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Add New Sale{% endblock %}
+
+{% block body %}
+<h1>Add New Sale</h1>
+
+{{ form_start(form) }}
+    {{ form_row(form.product) }}
+    {{ form_row(form.quantity) }}
+    <button type="submit" class="btn">Save</button>
+{{ form_end(form) }}
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+{% block title %}Add New Stock{% endblock %}
+
+{% block body %}
+<div class="page-content">
+    <div class="page-header">
+        <h1>Add New Stock</h1>
+    </div>
+
+    {{ form_start(form) }}
+        {{ form_row(form.product) }}
+        {{ form_row(form.quantity) }}
+        {{ form_row(form.reorderLevel) }}
+        <button class="btn btn-success mt-3">Save</button>
+    {{ form_end(form) }}
+</div>
+{% endblock %}

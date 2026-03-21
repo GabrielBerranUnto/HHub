@@ -1,0 +1,136 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ product.productName }} | Harvest Hub{% endblock %}
+
+{% block body %}
+<style>
+    body {
+        margin: 0;
+        font-family: 'Poppins-Light', sans-serif;
+        background-color: #f5f7fa;
+        display: flex;
+    }
+
+    .sidebar {
+        width: 250px;
+        background-color: #0b3027;
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        padding: 1.5rem 1rem;
+        min-height: 100vh;
+    }
+
+    .sidebar-logo {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+
+    .sidebar-logo img {
+        width: 440px;
+        height: auto;
+        object-fit: contain;
+        filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+    }
+
+    .sidebar nav a {
+        display: block;
+        color: #cbd5e0;
+        text-decoration: none;
+        padding: 0.75rem 1rem;
+        margin-bottom: 0.5rem;
+        border-radius: 8px;
+        transition: background-color 0.3s, color 0.3s;
+    }
+
+    .sidebar nav a:hover,
+    .sidebar nav a.active {
+        background-color: #408f52;
+        color: #fff;
+    }
+
+    .content {
+        flex-grow: 1;
+        padding: 2rem;
+    }
+
+    .product-card {
+        background-color: #fff;
+        border-radius: 12px;
+        padding: 2rem 3rem;
+        max-width: 600px;
+        margin: 2rem auto;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+
+    h1 {
+        text-align: center;
+        color: #2d3748;
+        margin-bottom: 1.5rem;
+    }
+
+    .product-detail {
+        margin-bottom: 1rem;
+    }
+
+    .product-detail strong {
+        color: #2d3748;
+    }
+
+    .back-link {
+        display: block;
+        text-align: center;
+        margin-top: 1.5rem;
+        color: #408f52;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .back-link:hover {
+        text-decoration: underline;
+    }
+
+    @font-face {
+        font-family: 'Poppins-Light';
+        src: url('{{ asset('fonts/ArchivPoppins-Light.ttf') }}') format('truetype');
+    }
+</style>
+
+<div class="sidebar">
+    <div class="sidebar-logo">
+        <img src="{{ asset('images/logo.png') }}" alt="Harvest Hub Logo">
+    </div>
+    <nav>
+        <a href="{{ path('dashboard') }}">Dashboard</a>
+        <a href="{{ path('product_index') }}" class="active">Products</a>
+        <a href="#">Stocks</a>
+        <a href="#">Sales</a>
+        <a href="#">Customers</a>
+        <a href="#">Settings</a>
+        <a href="#">Logout</a>
+    </nav>
+</div>
+
+<div class="content">
+    <div class="product-card">
+        <h1>{{ product.productName }}</h1>
+
+        <div class="product-detail">
+            <strong>Category:</strong> {{ product.category }}
+        </div>
+        <div class="product-detail">
+            <strong>Price:</strong> ₱{{ product.price|number_format(2, '.', ',') }}
+        </div>
+        <div class="product-detail">
+            <strong>Stock Quantity:</strong> {{ product.stockQuantity }}
+        </div>
+        <div class="product-detail">
+            <strong>Supplier:</strong> {{ product.supplierName }}
+        </div>
+
+        <a href="{{ path('product_index') }}" class="back-link">← Back to Products</a>
+    </div>
+</div>
+{% endblock %}
