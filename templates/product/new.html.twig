@@ -1,18 +1,122 @@
 {% extends 'base.html.twig' %}
-
 {% block title %}Add Product{% endblock %}
+{% block page_title %}Add New Product{% endblock %}
 
-{% block content %}{% endblock %}
+{% block page_content %}
+{% for msg in app.flashes('success') %}<div class="pg-flash">{{ msg }}</div>{% endfor %}
 
-{% block body %}
-<div class="page-container">
-    <h1>Add New Product</h1>
+<div class="pg-form-card" style="max-width:720px">
+    <div class="pg-form-card__head">
+        <h2>Product Details</h2>
+        <p>Fill in the information below to add a new product.</p>
+    </div>
 
-    {{ form_start(form) }}
-        {{ form_widget(form) }}
-        <button class="btn btn-success mt-3">Save</button>
-    {{ form_end(form) }}
+    {{ form_start(productForm, { attr: { class: 'pg-form', novalidate: 'novalidate', enctype: 'multipart/form-data' } }) }}
 
-    <a href="{{ path('product_index') }}" class="btn btn-secondary mt-3">Back to List</a>
+        <div class="pg-form-row">
+            <div class="pg-form-group">
+                <label>Product Image</label>
+                <div style="display:none">{{ form_widget(productForm.imageFile) }}</div>
+                <input type="file" id="imgFileReal"
+                       name="product_image"
+                       accept="image/jpeg,image/png,image/webp"
+                       style="display:none">
+                <label for="imgFileReal" class="img-upload-wrap">
+                    <img id="imgPreview" src="" alt=""
+                         style="display:none;max-height:200px;width:100%;object-fit:cover;border-radius:8px;">
+                    <div id="imgPlaceholder" class="img-upload-placeholder">
+                        <span style="font-size:2rem">🖼️</span>
+                        <span>Click to upload image</span>
+                        <small>JPG, PNG, WEBP — max 2MB</small>
+                    </div>
+                </label>
+                {{ form_errors(productForm.imageFile) }}
+            </div>
+        </div>
+
+        <div class="pg-form-row">
+            <div class="pg-form-group">
+                <label>Product Name <span class="req">*</span></label>
+                {{ form_widget(productForm.name, { attr: { placeholder: 'e.g. Organic Rice' } }) }}
+                {{ form_errors(productForm.name) }}
+            </div>
+        </div>
+
+        <div class="pg-form-row">
+            <div class="pg-form-group">
+                <label>Description</label>
+                {{ form_widget(productForm.description, { attr: { placeholder: 'Brief product description...', rows: 3 } }) }}
+                {{ form_errors(productForm.description) }}
+            </div>
+        </div>
+
+        <div class="pg-form-row pg-form-row--2">
+            <div class="pg-form-group">
+                <label>Price (₱) <span class="req">*</span></label>
+                {{ form_widget(productForm.price, { attr: { placeholder: '0.00' } }) }}
+                {{ form_errors(productForm.price) }}
+            </div>
+            <div class="pg-form-group">
+                <label>Initial Quantity <span class="req">*</span></label>
+                {{ form_widget(productForm.quantity, { attr: { placeholder: '0' } }) }}
+                {{ form_errors(productForm.quantity) }}
+            </div>
+        </div>
+
+        <div class="pg-form-actions">
+            <a href="{{ path('product_index') }}" class="pg-btn-cancel">Cancel</a>
+            <button type="submit" class="pg-btn-save">💾 Save Product</button>
+        </div>
+
+    {{ form_end(productForm) }}
 </div>
+
+{% include '_pg_styles.html.twig' %}
+
+<style>
+.img-upload-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px dashed #d1d5db;
+    border-radius: 10px;
+    min-height: 160px;
+    cursor: pointer;
+    overflow: hidden;
+    background: #f9fafb;
+    transition: border-color .2s, background .2s;
+}
+.img-upload-wrap:hover { border-color: #0fa37f; background: #f0fdf9; }
+.img-upload-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .3rem;
+    color: #6b7280;
+    font-size: .875rem;
+    pointer-events: none;
+    padding: 1.5rem;
+    text-align: center;
+}
+</style>
+
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+document.getElementById('imgFileReal').addEventListener('change', function () {
+    if (this.files && this.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            const preview = document.getElementById('imgPreview');
+            const placeholder = document.getElementById('imgPlaceholder');
+            preview.src = e.target.result;
+            preview.style.display = 'block';
+            if (placeholder) placeholder.style.display = 'none';
+        };
+        reader.readAsDataURL(this.files[0]);
+    }
+});
+</script>
 {% endblock %}

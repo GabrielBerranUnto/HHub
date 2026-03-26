@@ -1,0 +1,69 @@
+<style>
+.pg-flash { background:#dcfce7; color:#166534; border-radius:8px; padding:.7rem 1rem; margin-bottom:1rem; font-size:.9rem; }
+.pg-flash--err { background:#fee2e2; color:#991b1b; }
+
+.pg-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:1.2rem; }
+.pg-sub { margin:0; color:#6b7280; font-size:.875rem; }
+
+.pg-btn-add {
+    background:#0b3027; color:#fff; padding:.6rem 1.2rem;
+    border-radius:8px; text-decoration:none; font-weight:600; font-size:.875rem;
+    transition:background .2s; white-space:nowrap;
+}
+.pg-btn-add:hover { background:#0fa37f; }
+
+.pg-table-wrap { background:#fff; border:1.5px solid #e5e7eb; border-radius:14px; overflow:hidden; }
+
+.pg-table { width:100%; border-collapse:collapse; font-size:.875rem; }
+.pg-table th { background:#f9fafb; color:#6b7280; font-size:.72rem; text-transform:uppercase; letter-spacing:.05em; padding:.75rem 1rem; text-align:left; border-bottom:1px solid #e5e7eb; }
+.pg-table td { padding:.75rem 1rem; border-bottom:1px solid #f3f4f6; color:#111827; vertical-align:middle; }
+.pg-table tr:last-child td { border-bottom:none; }
+.pg-table tr:hover td { background:#f9fafb; }
+.pg-muted { color:#6b7280; font-size:.82rem; }
+.pg-empty { text-align:center; color:#9ca3af; padding:2rem !important; }
+
+.pg-actions { display:flex; gap:.4rem; flex-wrap:wrap; }
+.pg-btn { padding:.3rem .8rem; border-radius:6px; border:none; cursor:pointer; font-size:.78rem; font-weight:600; font-family:inherit; text-decoration:none; transition:background .2s; display:inline-block; }
+.pg-btn--edit   { background:#e0f2fe; color:#0369a1; }
+.pg-btn--edit:hover { background:#bae6fd; }
+.pg-btn--delete { background:#fee2e2; color:#991b1b; }
+.pg-btn--delete:hover { background:#fecaca; }
+
+/* Badge */
+.pg-badge { display:inline-block; padding:.2rem .65rem; border-radius:20px; font-size:.72rem; font-weight:600; }
+.pg-badge--ok   { background:#dcfce7; color:#166534; }
+.pg-badge--low  { background:#fef3c7; color:#92400e; }
+
+/* Form card */
+.pg-form-card { background:#fff; border-radius:14px; box-shadow:0 2px 12px rgba(0,0,0,.08); max-width:680px; overflow:hidden; }
+.pg-form-card__head { background:#0b3027; color:#fff; padding:1.5rem 2rem; }
+.pg-form-card__head h2 { margin:0 0 .25rem; font-size:1.2rem; }
+.pg-form-card__head p  { margin:0; font-size:.875rem; color:rgba(255,255,255,.7); }
+
+.pg-form { padding:2rem; display:flex; flex-direction:column; gap:1.2rem; }
+.pg-form-row { display:flex; flex-direction:column; }
+.pg-form-row--2 { flex-direction:row; gap:1rem; }
+.pg-form-row--2 .pg-form-group { flex:1; }
+.pg-form-group { display:flex; flex-direction:column; gap:.35rem; }
+.pg-form-group label { font-size:.875rem; font-weight:600; color:#374151; }
+.pg-form-group input,
+.pg-form-group textarea,
+.pg-form-group select {
+    padding:.65rem .9rem; border:1.5px solid #d1d5db; border-radius:8px;
+    font-size:.95rem; font-family:inherit; color:#111827; outline:none;
+    transition:border-color .2s, box-shadow .2s; width:100%; box-sizing:border-box;
+    background:#fff;
+}
+.pg-form-group input:focus,
+.pg-form-group textarea:focus,
+.pg-form-group select:focus { border-color:#0fa37f; box-shadow:0 0 0 3px rgba(15,163,127,.15); }
+.pg-form-group textarea { resize:vertical; }
+.pg-form-group ul { margin:.2rem 0 0; padding:0; list-style:none; font-size:.8rem; color:#b91c1c; }
+.req { color:#ef4444; }
+
+.pg-form-actions { display:flex; justify-content:flex-end; gap:.75rem; padding-top:.5rem; border-top:1px solid #f3f4f6; margin-top:.5rem; }
+.pg-btn-cancel { background:#f3f4f6; color:#374151; padding:.6rem 1.2rem; border-radius:8px; text-decoration:none; font-weight:600; font-size:.9rem; border:none; cursor:pointer; transition:background .2s; }
+.pg-btn-cancel:hover { background:#e5e7eb; }
+.pg-btn-save { background:#0fa37f; color:#fff; padding:.6rem 1.4rem; border-radius:8px; font-weight:600; font-size:.9rem; border:none; cursor:pointer; transition:background .2s; font-family:inherit; }
+.pg-btn-save:hover { background:#0b8a6a; }
+</style>

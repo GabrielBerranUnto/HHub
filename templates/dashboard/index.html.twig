@@ -1,54 +1,320 @@
 {% extends 'base.html.twig' %}
 
+{% block title %}Dashboard{% endblock %}
 {% block page_title %}Dashboard{% endblock %}
 
 {% block page_content %}
-    <h2>Welcome to the Dashboard</h2>
 
-<div class="dashboard-container">
-    <h1 class="page-title">Dashboard</h1>
+{# ── Stat Cards ── #}
+<div class="db-stats">
 
-    <div class="stats-grid">
-        <div class="card stat-card">
-            <h3>Total Products</h3>
-            <p>{{ productsCount }}</p>
+    <div class="db-stat db-stat--green">
+        <div class="db-stat__top">
+            <span class="db-stat__label">Total Products</span>
+            <a href="{{ path('product_index') }}" class="db-stat__arrow" aria-label="View products">↗</a>
         </div>
-        <div class="card stat-card">
-            <h3>Total Stocks</h3>
-            <p>{{ stocksCount }}</p>
-        </div>
-        <div class="card stat-card">
-            <h3>Total Sales</h3>
-            <p>{{ salesCount }}</p>
-        </div>
+        <div class="db-stat__value">{{ productsCount }}</div>
+        <div class="db-stat__sub">📦 Registered products</div>
     </div>
 
-    <div class="card mt-4">
-        <h2>Recent Sales</h2>
-        <table class="table">
+    <div class="db-stat">
+        <div class="db-stat__top">
+            <span class="db-stat__label">Total Stocks</span>
+            <a href="{{ path('stock_index') }}" class="db-stat__arrow" aria-label="View stocks">↗</a>
+        </div>
+        <div class="db-stat__value">{{ stocksCount }}</div>
+        <div class="db-stat__sub">📊 Stock entries</div>
+    </div>
+
+    <div class="db-stat">
+        <div class="db-stat__top">
+            <span class="db-stat__label">Total Sales</span>
+            <a href="{{ path('sale_index') }}" class="db-stat__arrow" aria-label="View sales">↗</a>
+        </div>
+        <div class="db-stat__value">{{ salesCount }}</div>
+        <div class="db-stat__sub">💰 Transactions recorded</div>
+    </div>
+
+    <div class="db-stat {% if lowStocksCount > 0 %}db-stat--warn{% endif %}">
+        <div class="db-stat__top">
+            <span class="db-stat__label">Low Stock Alerts</span>
+            <a href="{{ path('stock_index') }}" class="db-stat__arrow" aria-label="View stocks">↗</a>
+        </div>
+        <div class="db-stat__value">{{ lowStocksCount }}</div>
+        <div class="db-stat__sub">⚠️ Below reorder level</div>
+    </div>
+
+</div>
+
+{# ── Middle Row ── #}
+<div class="db-mid">
+
+    {# Recent Sales Table #}
+    <div class="db-panel db-panel--wide">
+        <div class="db-panel__head">
+            <h3>Recent Sales</h3>
+            <a href="{{ path('sale_index') }}" class="db-link">View all →</a>
+        </div>
+        <table class="db-table">
             <thead>
                 <tr>
                     <th>Product</th>
-                    <th>Quantity</th>
+                    <th>Qty</th>
                     <th>Total</th>
                     <th>Date</th>
                 </tr>
             </thead>
             <tbody>
-                {% for sale in recentSales %}
-                    <tr>
-                        <td>{{ sale.productName }}</td>
-                        <td>{{ sale.quantity }}</td>
-                        <td>₱{{ sale.totalAmount }}</td>
-                        <td>{{ sale.saleDate ? sale.saleDate|date('Y-m-d H:i') : '—' }}</td>
-                    </tr>
-                {% else %}
-                    <tr>
-                        <td colspan="4" class="text-center">No recent sales found</td>
-                    </tr>
-                {% endfor %}
+            {% for sale in recentSales %}
+                <tr>
+                    <td>{{ sale.productName }}</td>
+                    <td>{{ sale.quantity }}</td>
+                    <td>₱{{ sale.totalAmount|number_format(2) }}</td>
+                    <td>{{ sale.saleDate ? sale.saleDate|date('M d, Y') : '—' }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="4" class="db-empty">No sales recorded yet.</td></tr>
+            {% endfor %}
             </tbody>
         </table>
     </div>
+
+    {# Revenue Card #}
+    <div class="db-panel db-panel--revenue">
+        <div class="db-panel__head">
+            <h3>Total Revenue</h3>
+        </div>
+        <div class="db-revenue">
+            <div class="db-revenue__amount">₱{{ totalRevenue|number_format(2) }}</div>
+            <div class="db-revenue__label">All-time earnings</div>
+            <div class="db-revenue__ring">
+                <svg viewBox="0 0 120 120" class="ring-svg">
+                    <circle cx="60" cy="60" r="50" class="ring-bg"/>
+                    <circle cx="60" cy="60" r="50" class="ring-fill"
+                        stroke-dasharray="314"
+                        stroke-dashoffset="{{ salesCount > 0 ? (314 - (salesCount / (salesCount + 10) * 200))|round : 250 }}"/>
+                </svg>
+                <div class="ring-label">{{ salesCount }}<span>sales</span></div>
+            </div>
+        </div>
+    </div>
+
 </div>
+
+{# ── Bottom Row ── #}
+<div class="db-mid">
+
+    {# Recent Stocks #}
+    <div class="db-panel db-panel--wide">
+        <div class="db-panel__head">
+            <h3>Recent Stock Entries</h3>
+            <a href="{{ path('stock_index') }}" class="db-link">View all →</a>
+        </div>
+        <table class="db-table">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Reorder Level</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for stock in recentStocks %}
+                <tr>
+                    <td>{{ stock.product.name }}</td>
+                    <td>{{ stock.quantity }}</td>
+                    <td>{{ stock.reorderLevel }}</td>
+                    <td>
+                        {% if stock.quantity <= stock.reorderLevel %}
+                            <span class="db-badge db-badge--warn">Low</span>
+                        {% else %}
+                            <span class="db-badge db-badge--ok">OK</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ stock.dateAdded ? stock.dateAdded|date('M d, Y') : '—' }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="5" class="db-empty">No stock entries yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {# Quick Actions #}
+    <div class="db-panel">
+        <div class="db-panel__head">
+            <h3>Quick Actions</h3>
+        </div>
+        <div class="db-actions">
+            <a href="{{ path('product_new') }}" class="db-action-btn db-action-btn--primary">
+                <span>➕</span> Add Product
+            </a>
+            <a href="{{ path('stock_new') }}" class="db-action-btn">
+                <span>📦</span> Add Stock
+            </a>
+            <a href="{{ path('sale_new') }}" class="db-action-btn">
+                <span>💰</span> Record Sale
+            </a>
+            <a href="{{ path('product_index') }}" class="db-action-btn">
+                <span>📋</span> View Products
+            </a>
+        </div>
+    </div>
+
+</div>
+
+<style>
+/* ── Stat Cards ── */
+.db-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.db-stat {
+    background: #fff;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    transition: box-shadow 0.2s;
+}
+
+.db-stat:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+
+.db-stat--green {
+    background: #0b3027;
+    border-color: #0b3027;
+    color: #fff;
+}
+
+.db-stat--warn { border-color: #f59e0b; background: #fffbeb; }
+
+.db-stat__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.db-stat__label { font-size: 0.8rem; font-weight: 600; opacity: 0.8; text-transform: uppercase; letter-spacing: 0.04em; }
+
+.db-stat__arrow {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem;
+    text-decoration: none;
+    color: inherit;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+}
+.db-stat__arrow:hover { opacity: 1; }
+
+.db-stat__value { font-size: 2.2rem; font-weight: 700; line-height: 1; }
+
+.db-stat__sub { font-size: 0.78rem; opacity: 0.65; }
+
+/* ── Mid / Bottom rows ── */
+.db-mid {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.db-panel {
+    background: #fff;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 1.25rem 1.5rem;
+}
+
+.db-panel--wide { /* default */ }
+
+.db-panel__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.db-panel__head h3 { margin: 0; font-size: 1rem; font-weight: 700; color: #0b3027; }
+
+.db-link { font-size: 0.8rem; color: #0fa37f; text-decoration: none; font-weight: 600; }
+.db-link:hover { text-decoration: underline; }
+
+/* ── Table ── */
+.db-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.db-table th { background: #f9fafb; color: #6b7280; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.6rem 0.75rem; text-align: left; border-bottom: 1px solid #e5e7eb; }
+.db-table td { padding: 0.65rem 0.75rem; border-bottom: 1px solid #f3f4f6; color: #111827; }
+.db-table tr:last-child td { border-bottom: none; }
+.db-table tr:hover td { background: #f9fafb; }
+.db-empty { text-align: center; color: #9ca3af; padding: 1.5rem !important; }
+
+/* Badges */
+.db-badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+.db-badge--ok   { background: #dcfce7; color: #166534; }
+.db-badge--warn { background: #fef3c7; color: #92400e; }
+
+/* ── Revenue Panel ── */
+.db-panel--revenue { display: flex; flex-direction: column; }
+
+.db-revenue { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; padding-top: 0.5rem; }
+
+.db-revenue__amount { font-size: 1.6rem; font-weight: 700; color: #0b3027; }
+.db-revenue__label  { font-size: 0.8rem; color: #6b7280; }
+
+.db-revenue__ring { position: relative; width: 130px; height: 130px; margin-top: 0.5rem; }
+
+.ring-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring-bg   { fill: none; stroke: #e5e7eb; stroke-width: 12; }
+.ring-fill { fill: none; stroke: #0fa37f; stroke-width: 12; stroke-linecap: round; transition: stroke-dashoffset 0.6s ease; }
+
+.ring-label {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-size: 1.4rem; font-weight: 700; color: #0b3027;
+}
+.ring-label span { font-size: 0.7rem; font-weight: 400; color: #6b7280; }
+
+/* ── Quick Actions ── */
+.db-actions { display: flex; flex-direction: column; gap: 0.6rem; }
+
+.db-action-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+    border: 1.5px solid #e5e7eb;
+    text-decoration: none;
+    color: #374151;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: all 0.2s;
+    background: #f9fafb;
+}
+
+.db-action-btn:hover { border-color: #0fa37f; background: #f0fdf9; color: #0b3027; }
+
+.db-action-btn--primary { background: #0b3027; color: #fff; border-color: #0b3027; }
+.db-action-btn--primary:hover { background: #0fa37f; border-color: #0fa37f; color: #fff; }
+
+/* Responsive */
+@media (max-width: 900px) {
+    .db-stats { grid-template-columns: repeat(2, 1fr); }
+    .db-mid   { grid-template-columns: 1fr; }
+}
+@media (max-width: 500px) {
+    .db-stats { grid-template-columns: 1fr; }
+}
+</style>
+
 {% endblock %}

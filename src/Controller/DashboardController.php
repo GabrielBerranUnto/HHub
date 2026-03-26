@@ -17,22 +17,29 @@ class DashboardController extends AbstractController
         StockRepository $stockRepository,
         SaleRepository $saleRepository
     ): Response {
-        // Total counts
         $productsCount = $productRepository->count([]);
-        $stocksCount = $stockRepository->count([]);
-        $salesCount = $saleRepository->count([]);
+        $stocksCount   = $stockRepository->count([]);
+        $salesCount    = $saleRepository->count([]);
 
-        // Fetch latest 5 sales and stocks
-        $recentSales = $saleRepository->findBy([], ['id' => 'DESC'], 5);
-        $recentStocks = $stockRepository->findBy([], ['id' => 'DESC'], 5);
+        // Total revenue
+        $allSales = $saleRepository->findAll();
+        $totalRevenue = array_sum(array_map(fn($s) => (float)$s->getTotalAmount(), $allSales));
 
-        // Render dashboard with all required variables
+        $recentSales   = $saleRepository->findBy([], ['id' => 'DESC'], 5);
+        $recentStocks  = $stockRepository->findBy([], ['id' => 'DESC'], 5);
+        $lowStocks     = array_filter(
+            $stockRepository->findAll(),
+            fn($s) => $s->getQuantity() <= $s->getReorderLevel()
+        );
+
         return $this->render('dashboard/index.html.twig', [
             'productsCount' => $productsCount,
-            'stocksCount' => $stocksCount,
-            'salesCount' => $salesCount,
-            'recentSales' => $recentSales,
-            'recentStocks' => $recentStocks,
+            'stocksCount'   => $stocksCount,
+            'salesCount'    => $salesCount,
+            'totalRevenue'  => $totalRevenue,
+            'recentSales'   => $recentSales,
+            'recentStocks'  => $recentStocks,
+            'lowStocksCount'=> count($lowStocks),
         ]);
     }
 }

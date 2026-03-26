@@ -17,7 +17,7 @@ class StockType extends AbstractType
         $builder
             ->add('product', EntityType::class, [
                 'class' => Product::class,
-                'choice_label' => 'productName',
+                'choice_label' => 'name',
                 'label' => 'Product',
             ])
             ->add('quantity', IntegerType::class, [

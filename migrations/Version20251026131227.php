@@ -16,12 +16,13 @@ final class Version20251026140000 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        // Add the column safely with a default CURRENT_TIMESTAMP
-        $this->addSql('ALTER TABLE stocks ADD date_added DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL');
+        // This migration is obsolete - the stocks table was dropped in a later migration
+        // No changes needed
     }
 
     public function down(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE stocks DROP date_added');
+        // This migration is obsolete - the stocks table was dropped in a later migration
+        // No changes needed
     }
 }

@@ -1,136 +1,161 @@
 {% extends 'base.html.twig' %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block page_title %}Product Detail{% endblock %}
 
-{% block title %}{{ product.productName }} | Harvest Hub{% endblock %}
+{% block page_content %}
+{% for msg in app.flashes('success') %}<div class="pg-flash">{{ msg }}</div>{% endfor %}
 
-{% block body %}
+<div class="prod-detail">
+
+    {# Left: Image #}
+    <div class="prod-detail__img-wrap">
+        {% if product.imageName %}
+            <img src="{{ asset('uploads/products/' ~ product.imageName) }}" alt="{{ product.name }}" class="prod-detail__img">
+        {% else %}
+            <div class="prod-detail__no-img">📦</div>
+        {% endif %}
+    </div>
+
+    {# Right: Info #}
+    <div class="prod-detail__info">
+        <div class="prod-detail__header">
+            <h2>{{ product.name }}</h2>
+            <div style="display:flex; gap:.5rem">
+                <a href="{{ path('product_edit', {id: product.id}) }}" class="pg-btn pg-btn--edit">✏️ Edit</a>
+                {{ include('product/_delete_form.html.twig') }}
+            </div>
+        </div>
+
+        <p class="prod-detail__desc">{{ product.description|default('No description provided.') }}</p>
+
+        <div class="prod-detail__stats">
+            <div class="prod-stat">
+                <span class="prod-stat__label">Price</span>
+                <span class="prod-stat__value" style="color:#0fa37f">₱{{ product.price|number_format(2) }}</span>
+            </div>
+            <div class="prod-stat">
+                <span class="prod-stat__label">In Stock</span>
+                <span class="prod-stat__value {% if product.quantity == 0 %}prod-stat__value--zero{% endif %}">
+                    {{ product.quantity }} units
+                </span>
+            </div>
+        </div>
+
+        {# Restock Form #}
+        <div class="restock-box">
+            <h4>📦 Restock Product</h4>
+            <form method="post" action="{{ path('product_restock', {id: product.id}) }}" class="restock-form">
+                <div class="pg-form-group">
+                    <label>Add Quantity</label>
+                    <input type="number" name="restock_qty" min="1" placeholder="e.g. 50" required>
+                </div>
+                <div class="pg-form-group">
+                    <label>Reorder Level</label>
+                    <input type="number" name="reorder_level" min="0" placeholder="e.g. 10" value="10">
+                </div>
+                <button type="submit" class="pg-btn-save" style="margin-top:.5rem">➕ Add Stock</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+{# Stock History for this product #}
+{% if stocks|length > 0 %}
+<div style="margin-top:2rem">
+    <h3 style="font-size:1rem; font-weight:700; color:#0b3027; margin:0 0 .75rem">📋 Stock History</h3>
+    <div class="pg-table-wrap">
+        <table class="pg-table">
+            <thead>
+                <tr><th>Quantity</th><th>Reorder Level</th><th>Status</th><th>Date</th></tr>
+            </thead>
+            <tbody>
+            {% for stock in stocks %}
+                <tr>
+                    <td>{{ stock.quantity }}</td>
+                    <td>{{ stock.reorderLevel }}</td>
+                    <td>
+                        {% if stock.quantity <= stock.reorderLevel %}
+                            <span class="pg-badge pg-badge--low">⚠️ Low</span>
+                        {% else %}
+                            <span class="pg-badge pg-badge--ok">✅ OK</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ stock.dateAdded ? stock.dateAdded|date('M d, Y h:i A') : '—' }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<div style="margin-top:1rem">
+    <a href="{{ path('product_index') }}" class="pg-btn-cancel">← Back to Products</a>
+</div>
+
+{% include '_pg_styles.html.twig' %}
 <style>
-    body {
-        margin: 0;
-        font-family: 'Poppins-Light', sans-serif;
-        background-color: #f5f7fa;
-        display: flex;
-    }
+.prod-detail {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 1.5rem;
+    background: #fff;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 14px;
+    overflow: hidden;
+}
 
-    .sidebar {
-        width: 250px;
-        background-color: #0b3027;
-        color: #fff;
-        display: flex;
-        flex-direction: column;
-        padding: 1.5rem 1rem;
-        min-height: 100vh;
-    }
+.prod-detail__img-wrap {
+    background: #f3f4f6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 280px;
+}
 
-    .sidebar-logo {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        margin-bottom: 2rem;
-    }
+.prod-detail__img { width: 100%; height: 100%; object-fit: cover; }
+.prod-detail__no-img { font-size: 5rem; color: #d1d5db; }
 
-    .sidebar-logo img {
-        width: 440px;
-        height: auto;
-        object-fit: contain;
-        filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
-    }
+.prod-detail__info { padding: 1.75rem; display: flex; flex-direction: column; gap: 1rem; }
 
-    .sidebar nav a {
-        display: block;
-        color: #cbd5e0;
-        text-decoration: none;
-        padding: 0.75rem 1rem;
-        margin-bottom: 0.5rem;
-        border-radius: 8px;
-        transition: background-color 0.3s, color 0.3s;
-    }
+.prod-detail__header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+.prod-detail__header h2 { margin: 0; font-size: 1.4rem; font-weight: 700; color: #0b3027; }
 
-    .sidebar nav a:hover,
-    .sidebar nav a.active {
-        background-color: #408f52;
-        color: #fff;
-    }
+.prod-detail__desc { margin: 0; color: #6b7280; font-size: .9rem; line-height: 1.6; }
 
-    .content {
-        flex-grow: 1;
-        padding: 2rem;
-    }
+.prod-detail__stats { display: flex; gap: 1.5rem; }
 
-    .product-card {
-        background-color: #fff;
-        border-radius: 12px;
-        padding: 2rem 3rem;
-        max-width: 600px;
-        margin: 2rem auto;
-        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-    }
+.prod-stat { display: flex; flex-direction: column; gap: .2rem; }
+.prod-stat__label { font-size: .75rem; color: #6b7280; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.prod-stat__value { font-size: 1.5rem; font-weight: 700; color: #0b3027; }
+.prod-stat__value--zero { color: #ef4444; }
 
-    h1 {
-        text-align: center;
-        color: #2d3748;
-        margin-bottom: 1.5rem;
-    }
+.restock-box {
+    background: #f9fafb;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 1.25rem;
+}
 
-    .product-detail {
-        margin-bottom: 1rem;
-    }
+.restock-box h4 { margin: 0 0 .75rem; font-size: .95rem; color: #0b3027; }
 
-    .product-detail strong {
-        color: #2d3748;
-    }
+.restock-form { display: flex; gap: .75rem; align-items: flex-end; flex-wrap: wrap; }
+.restock-form .pg-form-group { flex: 1; min-width: 120px; }
+.restock-form input {
+    padding: .6rem .9rem;
+    border: 1.5px solid #d1d5db;
+    border-radius: 8px;
+    font-size: .9rem;
+    font-family: inherit;
+    width: 100%;
+    outline: none;
+    box-sizing: border-box;
+}
+.restock-form input:focus { border-color: #0fa37f; box-shadow: 0 0 0 3px rgba(15,163,127,.15); }
 
-    .back-link {
-        display: block;
-        text-align: center;
-        margin-top: 1.5rem;
-        color: #408f52;
-        text-decoration: none;
-        font-weight: 600;
-    }
-
-    .back-link:hover {
-        text-decoration: underline;
-    }
-
-    @font-face {
-        font-family: 'Poppins-Light';
-        src: url('{{ asset('fonts/ArchivPoppins-Light.ttf') }}') format('truetype');
-    }
+@media (max-width: 640px) {
+    .prod-detail { grid-template-columns: 1fr; }
+    .prod-detail__img-wrap { min-height: 200px; }
+}
 </style>
-
-<div class="sidebar">
-    <div class="sidebar-logo">
-        <img src="{{ asset('images/logo.png') }}" alt="Harvest Hub Logo">
-    </div>
-    <nav>
-        <a href="{{ path('dashboard') }}">Dashboard</a>
-        <a href="{{ path('product_index') }}" class="active">Products</a>
-        <a href="#">Stocks</a>
-        <a href="#">Sales</a>
-        <a href="#">Customers</a>
-        <a href="#">Settings</a>
-        <a href="#">Logout</a>
-    </nav>
-</div>
-
-<div class="content">
-    <div class="product-card">
-        <h1>{{ product.productName }}</h1>
-
-        <div class="product-detail">
-            <strong>Category:</strong> {{ product.category }}
-        </div>
-        <div class="product-detail">
-            <strong>Price:</strong> ₱{{ product.price|number_format(2, '.', ',') }}
-        </div>
-        <div class="product-detail">
-            <strong>Stock Quantity:</strong> {{ product.stockQuantity }}
-        </div>
-        <div class="product-detail">
-            <strong>Supplier:</strong> {{ product.supplierName }}
-        </div>
-
-        <a href="{{ path('product_index') }}" class="back-link">← Back to Products</a>
-    </div>
-</div>
 {% endblock %}

@@ -1,40 +1,124 @@
 {% extends 'base.html.twig' %}
-
-{% block title %}Stocks{% endblock %}
-{% block page_title %}📊 Stock Management{% endblock %}
+{% block title %}Stock Management{% endblock %}
+{% block page_title %}Stock Management{% endblock %}
 
 {% block page_content %}
-<div class="page-header">
-    <a href="{{ path('stock_new') }}" class="btn">➕ Add New Stock</a>
+{% for msg in app.flashes('success') %}<div class="pg-flash">{{ msg }}</div>{% endfor %}
+
+{# ── Inventory Summary ── #}
+<div class="pg-header">
+    <div>
+        <p class="pg-sub">Current inventory levels per product.</p>
+    </div>
+    <a href="{{ path('stock_new') }}" class="pg-btn-add">➕ Add Stock</a>
 </div>
 
-<table>
-    <thead>
-        <tr>
-            <th>ID</th>
-            <th>Product</th>
-            <th>Quantity</th>
-            <th>Reorder Level</th>
-            <th>Date Added</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-    {% for stock in stocks %}
-        <tr>
-            <td>{{ stock.id }}</td>
-            <td>{{ stock.product.productName }}</td>
-            <td>{{ stock.quantity }}</td>
-            <td>{{ stock.reorderLevel }}</td>
-            <td>{{ stock.dateAdded ? stock.dateAdded|date('Y-m-d') : 'N/A' }}</td>
-            <td>
-                <a href="{{ path('stock_edit', {'id': stock.id}) }}" class="btn btn-sm">✏️ Edit</a>
-                {{ include('stock/_delete_form.html.twig') }}
-            </td>
-        </tr>
-    {% else %}
-        <tr><td colspan="6">No stock entries found.</td></tr>
-    {% endfor %}
-    </tbody>
-</table>
+<div class="inv-grid">
+{% for stock in inventory %}
+    {% set pct = stock.reorderLevel > 0 ? ((stock.quantity / (stock.reorderLevel * 3)) * 100)|round : 100 %}
+    {% set pct = pct > 100 ? 100 : pct %}
+    {% set isLow = stock.quantity <= stock.reorderLevel %}
+    <div class="inv-card {% if isLow %}inv-card--low{% endif %}">
+        <div class="inv-card__top">
+            <div class="inv-card__name">{{ stock.product.name }}</div>
+            {% if isLow %}
+                <span class="pg-badge pg-badge--low">⚠️ Low</span>
+            {% else %}
+                <span class="pg-badge pg-badge--ok">✅ OK</span>
+            {% endif %}
+        </div>
+        <div class="inv-card__qty">{{ stock.quantity }}</div>
+        <div class="inv-card__meta">Reorder at {{ stock.reorderLevel }} units</div>
+        <div class="inv-bar-wrap">
+            <div class="inv-bar" style="width:{{ pct }}%; background:{{ isLow ? '#f59e0b' : '#0fa37f' }}"></div>
+        </div>
+        <div class="inv-card__actions">
+            <a href="{{ path('stock_edit', {id: stock.id}) }}" class="pg-btn pg-btn--edit">✏️ Edit</a>
+        </div>
+    </div>
+{% else %}
+    <p class="pg-muted" style="padding:.5rem 0">No inventory yet. Add stock to get started.</p>
+{% endfor %}
+</div>
+
+{# ── Stock History ── #}
+<div style="margin-top:2rem">
+    <h3 style="font-size:1rem; font-weight:700; color:#0b3027; margin:0 0 .75rem">📋 Stock History</h3>
+    <div class="pg-table-wrap">
+        <table class="pg-table">
+            <thead>
+                <tr><th>#</th><th>Product</th><th>Quantity</th><th>Reorder Level</th><th>Status</th><th>Date Added</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+            {% for stock in stocks %}
+                <tr>
+                    <td>{{ stock.id }}</td>
+                    <td><strong>{{ stock.product.name }}</strong></td>
+                    <td>{{ stock.quantity }}</td>
+                    <td>{{ stock.reorderLevel }}</td>
+                    <td>
+                        {% if stock.quantity <= stock.reorderLevel %}
+                            <span class="pg-badge pg-badge--low">⚠️ Low</span>
+                        {% else %}
+                            <span class="pg-badge pg-badge--ok">✅ OK</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ stock.dateAdded ? stock.dateAdded|date('M d, Y h:i A') : '—' }}</td>
+                    <td class="pg-actions">
+                        <a href="{{ path('stock_edit', {id: stock.id}) }}" class="pg-btn pg-btn--edit">✏️ Edit</a>
+                        {{ include('stock/_delete_form.html.twig') }}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="7" class="pg-empty">No stock entries found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% include '_pg_styles.html.twig' %}
+<style>
+.inv-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.inv-card {
+    background: #fff;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    transition: box-shadow 0.2s;
+}
+
+.inv-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+.inv-card--low  { border-color: #f59e0b; background: #fffbeb; }
+
+.inv-card__top  { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
+.inv-card__name { font-weight: 700; color: #0b3027; font-size: 0.95rem; }
+.inv-card__qty  { font-size: 2rem; font-weight: 700; color: #0b3027; line-height: 1; margin: 0.25rem 0; }
+.inv-card__meta { font-size: 0.75rem; color: #6b7280; }
+
+.inv-bar-wrap {
+    height: 6px;
+    background: #e5e7eb;
+    border-radius: 99px;
+    overflow: hidden;
+    margin: 0.4rem 0;
+}
+
+.inv-bar {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 0.4s ease;
+}
+
+.inv-card__actions { margin-top: 0.25rem; }
+</style>
 {% endblock %}

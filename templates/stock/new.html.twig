@@ -1,17 +1,44 @@
 {% extends 'base.html.twig' %}
-{% block title %}Add New Stock{% endblock %}
+{% block title %}Add Stock{% endblock %}
+{% block page_title %}Add Stock{% endblock %}
 
-{% block body %}
-<div class="page-content">
-    <div class="page-header">
-        <h1>Add New Stock</h1>
+{% block page_content %}
+<div class="pg-form-card">
+    <div class="pg-form-card__head">
+        <h2>Add Stock Entry</h2>
+        <p>Select a product and set its stock quantity. This will update the inventory.</p>
     </div>
 
-    {{ form_start(form) }}
-        {{ form_row(form.product) }}
-        {{ form_row(form.quantity) }}
-        {{ form_row(form.reorderLevel) }}
-        <button class="btn btn-success mt-3">Save</button>
+    {{ form_start(form, { attr: { class: 'pg-form', novalidate: 'novalidate' } }) }}
+
+        <div class="pg-form-row">
+            <div class="pg-form-group">
+                <label>Product <span class="req">*</span></label>
+                {{ form_widget(form.product) }}
+                {{ form_errors(form.product) }}
+            </div>
+        </div>
+
+        <div class="pg-form-row pg-form-row--2">
+            <div class="pg-form-group">
+                <label>Stock Quantity <span class="req">*</span></label>
+                {{ form_widget(form.quantity, { attr: { placeholder: '0', min: '0' } }) }}
+                {{ form_errors(form.quantity) }}
+            </div>
+            <div class="pg-form-group">
+                <label>Reorder Level <span class="req">*</span></label>
+                {{ form_widget(form.reorderLevel, { attr: { placeholder: '0', min: '0' } }) }}
+                {{ form_errors(form.reorderLevel) }}
+                <small style="color:#6b7280;font-size:.75rem">Alert when stock falls to this level</small>
+            </div>
+        </div>
+
+        <div class="pg-form-actions">
+            <a href="{{ path('stock_index') }}" class="pg-btn-cancel">Cancel</a>
+            <button type="submit" class="pg-btn-save">📦 Save to Inventory</button>
+        </div>
+
     {{ form_end(form) }}
 </div>
+{% include '_pg_styles.html.twig' %}
 {% endblock %}

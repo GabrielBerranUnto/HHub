@@ -1,29 +1,39 @@
-version: '3.8'
+version: "3.9"
 
 services:
-  db:
+  mysql:
     image: mysql:8.0
-    container_name: mysql_container
-    restart: always
+    container_name: HasvertHubMySQL
+    restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: HarvestHub
-      MYSQL_USER: gabriel_unto
-      MYSQL_PASSWORD: UntoFam2004
+      MYSQL_ROOT_PASSWORD: HarvestHubRoot
+      MYSQL_DATABASE: HarvestHubDB
+      MYSQL_USER: GabrielUnto
+      MYSQL_PASSWORD: 1234567890
     ports:
-      - "3307:3306"
+      - "3308:3306"
     volumes:
-      - db_data:/var/lib/mysql
+      - mysql_data:/var/lib/mysql
+    networks:
+      - HarvestHubNetwork
 
   phpmyadmin:
     image: phpmyadmin/phpmyadmin
-    container_name: phpmyadmin
-    restart: always
+    container_name: HarvestHubPhpMyAdmin
+    restart: unless-stopped
     environment:
-      PMA_HOST: db
-      MYSQL_ROOT_PASSWORD: root
+      PMA_HOST: mysql
+      PMA_PORT: 3306
     ports:
-      - "8080:80"
+      - "8083:80"
+    depends_on:
+      - mysql
+    networks:
+      - HarvestHubNetwork
 
 volumes:
-  db_data:
+  mysql_data:
+
+networks:
+  HarvestHubNetwork:
+    driver: bridge

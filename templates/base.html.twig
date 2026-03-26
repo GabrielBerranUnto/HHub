@@ -5,6 +5,7 @@
     <title>{% block title %}Harvest Hub{% endblock %}</title>
 
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+    {% block stylesheets %}{% endblock %}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
@@ -27,6 +28,11 @@
                     <li><a href="{{ path('product_index') }}">📦 Products</a></li>
                     <li><a href="{{ path('stock_index') }}">📊 Stocks</a></li>
                     <li><a href="{{ path('sale_index') }}">💰 Sales</a></li>
+                    <li><a href="{{ path('app_profile') }}">👤 My Profile</a></li>
+                    {% if is_granted('ROLE_ADMIN') %}
+                    <li><a href="{{ path('user_index') }}">👥 Users</a></li>
+                    <li><a href="{{ path('activity_log_index') }}">📋 Activity Log</a></li>
+                    {% endif %}
                 </ul>
 
                 <div class="sidebar-logout">
@@ -42,7 +48,7 @@
             </header>
 
             <section class="page-body">
-                {{ block('page_content') }}
+                {% block page_content %}{% endblock %}
             </section>
         </main>
     </div>
@@ -53,7 +59,6 @@
     </div>
 {% endif %}
 
-{% block page_content %}{% endblock %}
-
+{% block javascripts %}{% endblock %}
 </body>
 </html>

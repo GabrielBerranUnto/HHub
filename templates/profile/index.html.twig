@@ -1,0 +1,85 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}My Profile{% endblock %}
+{% block page_title %}👤 My Profile{% endblock %}
+
+{% block page_content %}
+<div class="profile-card">
+    <div class="profile-avatar">
+        {{ user.email|first|upper }}
+    </div>
+    <div class="profile-info">
+        <h2>{{ user.email }}</h2>
+        <p class="profile-role">
+            {% for role in user.roles %}
+                <span class="role-badge">{{ role|replace({'ROLE_': ''})|title }}</span>
+            {% endfor %}
+        </p>
+    </div>
+</div>
+
+<div class="profile-details">
+    <div class="profile-row">
+        <span class="profile-label">Email</span>
+        <span class="profile-value">{{ user.email }}</span>
+    </div>
+    <div class="profile-row">
+        <span class="profile-label">Roles</span>
+        <span class="profile-value">
+            {% for role in user.roles %}{{ role|replace({'ROLE_': ''})|title }}{% if not loop.last %}, {% endif %}{% endfor %}
+        </span>
+    </div>
+</div>
+
+<style>
+.profile-card {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    background: #0b3027;
+    color: #fff;
+    border-radius: 14px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+}
+
+.profile-avatar {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: #0fa37f;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; font-weight: 700;
+    flex-shrink: 0;
+}
+
+.profile-info h2 { margin: 0 0 0.4rem; font-size: 1.3rem; }
+
+.role-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    padding: 0.2rem 0.7rem;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.profile-details {
+    background: #fff;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.profile-row {
+    display: flex;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #f3f4f6;
+    font-size: 0.9rem;
+}
+
+.profile-row:last-child { border-bottom: none; }
+
+.profile-label { width: 140px; font-weight: 600; color: #6b7280; flex-shrink: 0; }
+.profile-value { color: #111827; }
+</style>
+{% endblock %}

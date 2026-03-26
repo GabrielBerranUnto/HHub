@@ -19,13 +19,13 @@ final class Version20251026131637 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        // this up() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE stocks ADD reorder_level INT DEFAULT NULL, DROP location, CHANGE date_added date_added DATETIME NOT NULL');
+        // This migration is obsolete - the stocks table was dropped in a later migration
+        // No changes needed
     }
 
     public function down(Schema $schema): void
     {
-        // this down() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE stocks ADD location VARCHAR(255) DEFAULT NULL, DROP reorder_level, CHANGE date_added date_added DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL');
+        // This migration is obsolete - the stocks table was dropped in a later migration
+        // No changes needed
     }
 }

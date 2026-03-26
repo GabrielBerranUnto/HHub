@@ -33,8 +33,8 @@ class SaleController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             // Automatically set sale date if not already set
-            if (!$sale->getDate()) {
-                $sale->setDate(new \DateTime());
+            if (!$sale->getSaleDate()) {
+                $sale->setSaleDate(new \DateTime());
             }
 
             $em->persist($sale);

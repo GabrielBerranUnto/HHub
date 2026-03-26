@@ -2,23 +2,286 @@
 
 {% block title %}Register{% endblock %}
 
+{% block stylesheets %}
+{{ parent() }}
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+
+.auth-page {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #eef0f3;
+    padding: 2rem;
+}
+
+.auth-card {
+    display: flex;
+    width: 100%;
+    max-width: 900px;
+    min-height: 560px;
+    background: #fff;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+}
+
+.auth-form-panel {
+    flex: 1;
+    padding: 3rem 2.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow-y: auto;
+}
+
+.auth-logo { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem; }
+.auth-logo-icon { font-size: 1.4rem; color: #0fa37f; }
+.auth-logo-text { font-size: 1.2rem; font-weight: 700; color: #0b3027; }
+
+.auth-heading { font-size: 1.6rem; font-weight: 700; color: #0b3027; margin: 0 0 0.4rem; }
+.auth-sub { font-size: 0.9rem; color: #6b7280; margin: 0 0 1.5rem; }
+
+.auth-form { display: flex; flex-direction: column; gap: 1rem; }
+
+.auth-field { display: flex; flex-direction: column; gap: 0.35rem; }
+.auth-field label { font-size: 0.875rem; font-weight: 600; color: #374151; }
+
+.req { color: #ef4444; }
+
+.auth-input-wrap { position: relative; display: flex; align-items: center; }
+
+.auth-input-icon {
+    position: absolute;
+    left: 0.85rem;
+    font-size: 0.95rem;
+    color: #9ca3af;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.auth-input-wrap input {
+    width: 100%;
+    padding: 0.7rem 2.8rem 0.7rem 2.4rem;
+    border: 1.5px solid #d1d5db;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-family: 'Poppins', sans-serif;
+    color: #111827;
+    background: #fff;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.auth-input-wrap input:focus {
+    border-color: #0fa37f;
+    box-shadow: 0 0 0 3px rgba(15,163,127,0.15);
+}
+
+.toggle-pw {
+    position: absolute;
+    right: 0.75rem;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    color: #9ca3af;
+    display: flex;
+    align-items: center;
+    transition: color 0.2s;
+}
+
+.toggle-pw:hover { color: #0fa37f; background: none; }
+.eye-icon { width: 18px; height: 18px; }
+
+.auth-field--checkbox { flex-direction: row; align-items: center; gap: 0.6rem; }
+.auth-field--checkbox input[type="checkbox"] {
+    width: 16px; height: 16px;
+    accent-color: #0fa37f;
+    cursor: pointer; flex-shrink: 0; padding: 0;
+}
+.auth-field--checkbox label { font-size: 0.875rem; font-weight: 400; color: #374151; cursor: pointer; }
+
+.auth-field ul { margin: 0.2rem 0 0; padding: 0; list-style: none; font-size: 0.8rem; color: #b91c1c; }
+
+.auth-btn {
+    width: 100%;
+    padding: 0.75rem;
+    background: #0fa37f;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    margin-top: 0.4rem;
+    font-family: 'Poppins', sans-serif;
+}
+
+.auth-btn:hover { background: #0b8a6a; }
+
+.auth-switch { text-align: center; font-size: 0.875rem; color: #6b7280; margin-top: 1.2rem; }
+.auth-switch a { color: #0fa37f; font-weight: 600; text-decoration: none; }
+.auth-switch a:hover { text-decoration: underline; }
+
+.auth-visual-panel {
+    flex: 1;
+    background: linear-gradient(160deg, #0b3027 0%, #0fa37f 100%);
+    display: flex;
+    align-items: flex-end;
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.auth-visual-panel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 70% 20%, rgba(255,255,255,0.07) 0%, transparent 60%),
+                radial-gradient(circle at 20% 80%, rgba(255,255,255,0.05) 0%, transparent 50%);
+}
+
+.auth-testimonial { position: relative; z-index: 1; color: #fff; }
+.testimonial-text { font-size: 1.15rem; font-weight: 600; line-height: 1.6; margin: 0 0 1rem; }
+.testimonial-author { font-size: 0.9rem; font-weight: 700; margin: 0; }
+.testimonial-role { font-size: 0.8rem; color: rgba(255,255,255,0.7); margin: 0.2rem 0 1.2rem; }
+
+.testimonial-nav { display: flex; gap: 0.6rem; }
+
+.tnav-btn {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,0.5);
+    background: transparent;
+    color: #fff;
+    font-size: 1.3rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+    padding: 0;
+    line-height: 1;
+}
+
+.tnav-btn:hover { background: rgba(255,255,255,0.15); }
+
+@media (max-width: 640px) {
+    .auth-card { flex-direction: column; }
+    .auth-visual-panel { min-height: 200px; align-items: center; padding: 2rem; }
+    .auth-form-panel { padding: 2rem 1.5rem; }
+}
+</style>
+{% endblock %}
+
 {% block page_content %}
-<div style="max-width: 400px; margin: 3rem auto;">
-    <h2>Create an Account</h2>
+<div class="auth-card">
 
-    {{ form_start(registrationForm) }}
+    {# Left Panel #}
+    <div class="auth-form-panel">
+        <div class="auth-logo">
+            <span class="auth-logo-icon">✦</span>
+            <span class="auth-logo-text">Harvest Hub</span>
+        </div>
 
-        {{ form_row(registrationForm.email) }}
-        {{ form_row(registrationForm.plainPassword) }}
-        {{ form_row(registrationForm.agreeTerms) }}
+        <h2 class="auth-heading">Create an Account</h2>
+        <p class="auth-sub">Join Harvest Hub and manage your farm with ease.</p>
 
-        <button type="submit" class="btn">Register</button>
+        {{ form_start(registrationForm, { attr: { class: 'auth-form', novalidate: 'novalidate' } }) }}
 
-    {{ form_end(registrationForm, { render_rest: false }) }}
+            <div class="auth-field">
+                <label for="{{ registrationForm.email.vars.id }}">Email Address <span class="req">*</span></label>
+                <div class="auth-input-wrap">
+                    <span class="auth-input-icon">✉</span>
+                    {{ form_widget(registrationForm.email, { attr: { placeholder: 'you@example.com' } }) }}
+                </div>
+                {{ form_errors(registrationForm.email) }}
+            </div>
 
-    <p style="margin-top: 1rem;">
-        Already have an account?
-        <a href="{{ path('app_login') }}">Login</a>
-    </p>
+            <div class="auth-field">
+                <label>Password <span class="req">*</span></label>
+                <div class="auth-input-wrap">
+                    <span class="auth-input-icon">🔒</span>
+                    {{ form_widget(registrationForm.plainPassword.first, { attr: { placeholder: '••••••••', id: 'reg_pw' } }) }}
+                    <button type="button" class="toggle-pw" data-target="reg_pw" aria-label="Toggle password">
+                        <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                    </button>
+                </div>
+                {{ form_errors(registrationForm.plainPassword.first) }}
+            </div>
+
+            <div class="auth-field">
+                <label>Confirm Password <span class="req">*</span></label>
+                <div class="auth-input-wrap">
+                    <span class="auth-input-icon">🔒</span>
+                    {{ form_widget(registrationForm.plainPassword.second, { attr: { placeholder: '••••••••', id: 'reg_pw2' } }) }}
+                    <button type="button" class="toggle-pw" data-target="reg_pw2" aria-label="Toggle confirm password">
+                        <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                    </button>
+                </div>
+                {{ form_errors(registrationForm.plainPassword.second) }}
+            </div>
+
+            <div class="auth-field auth-field--checkbox">
+                {{ form_widget(registrationForm.agreeTerms) }}
+                <label for="{{ registrationForm.agreeTerms.vars.id }}">I agree to the Terms &amp; Conditions</label>
+                {{ form_errors(registrationForm.agreeTerms) }}
+            </div>
+
+            <button type="submit" class="auth-btn">Create Account</button>
+
+        {{ form_end(registrationForm, { render_rest: false }) }}
+
+        <p class="auth-switch">Already have an account? <a href="{{ path('app_login') }}">Login Here</a></p>
+    </div>
+
+    {# Right Panel #}
+    <div class="auth-visual-panel">
+        <div class="auth-testimonial">
+            <p class="testimonial-text" id="testimonialText">"Harvest Hub keeps our inventory clean and our team in sync. Couldn't run the farm without it."</p>
+            <p class="testimonial-author" id="testimonialAuthor">Maria L.</p>
+            <p class="testimonial-role" id="testimonialRole">Farm Operations Manager</p>
+            <div class="testimonial-nav">
+                <button class="tnav-btn" id="tPrev" aria-label="Previous">&#8249;</button>
+                <button class="tnav-btn" id="tNext" aria-label="Next">&#8250;</button>
+            </div>
+        </div>
+    </div>
+
 </div>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+const testimonials = [
+    { text: '"Harvest Hub keeps our inventory clean and our team in sync. Couldn\'t run the farm without it."', author: 'Maria L.', role: 'Farm Operations Manager' },
+    { text: '"From day one the dashboard gave us full visibility over every sale and stock movement."', author: 'James K.', role: 'Supply Chain Lead' },
+    { text: '"Simple, fast, and reliable. Exactly what a growing agri-business needs."', author: 'Priya S.', role: 'Co-founder, GreenRoots' },
+];
+let idx = 0;
+function setTestimonial(i) {
+    const t = testimonials[i];
+    document.getElementById('testimonialText').textContent = t.text;
+    document.getElementById('testimonialAuthor').textContent = t.author;
+    document.getElementById('testimonialRole').textContent = t.role;
+}
+document.getElementById('tNext').addEventListener('click', () => { idx = (idx+1) % testimonials.length; setTestimonial(idx); });
+document.getElementById('tPrev').addEventListener('click', () => { idx = (idx-1+testimonials.length) % testimonials.length; setTestimonial(idx); });
+document.querySelectorAll('.toggle-pw').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.dataset.target);
+        input.type = input.type === 'password' ? 'text' : 'password';
+    });
+});
+</script>
 {% endblock %}

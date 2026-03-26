@@ -1,13 +1,46 @@
 {% extends 'base.html.twig' %}
+{% block title %}Add Sale{% endblock %}
+{% block page_title %}Add New Sale{% endblock %}
 
-{% block title %}Add New Sale{% endblock %}
+{% block page_content %}
+<div class="pg-form-card">
+    <div class="pg-form-card__head">
+        <h2>Sale Details</h2>
+        <p>Fill in the information below to record a new sale.</p>
+    </div>
 
-{% block body %}
-<h1>Add New Sale</h1>
-
-{{ form_start(form) }}
-    {{ form_row(form.product) }}
-    {{ form_row(form.quantity) }}
-    <button type="submit" class="btn">Save</button>
-{{ form_end(form) }}
+    {{ form_start(form, { attr: { class: 'pg-form', novalidate: 'novalidate' } }) }}
+        <div class="pg-form-row">
+            <div class="pg-form-group">
+                <label>Product Name <span class="req">*</span></label>
+                {{ form_widget(form.productName, { attr: { placeholder: 'e.g. Organic Rice' } }) }}
+                {{ form_errors(form.productName) }}
+            </div>
+        </div>
+        <div class="pg-form-row pg-form-row--2">
+            <div class="pg-form-group">
+                <label>Quantity <span class="req">*</span></label>
+                {{ form_widget(form.quantity, { attr: { placeholder: '0' } }) }}
+                {{ form_errors(form.quantity) }}
+            </div>
+            <div class="pg-form-group">
+                <label>Total Amount (₱) <span class="req">*</span></label>
+                {{ form_widget(form.totalAmount) }}
+                {{ form_errors(form.totalAmount) }}
+            </div>
+        </div>
+        <div class="pg-form-row">
+            <div class="pg-form-group">
+                <label>Sale Date <span class="req">*</span></label>
+                {{ form_widget(form.saleDate) }}
+                {{ form_errors(form.saleDate) }}
+            </div>
+        </div>
+        <div class="pg-form-actions">
+            <a href="{{ path('sale_index') }}" class="pg-btn-cancel">Cancel</a>
+            <button type="submit" class="pg-btn-save">💾 Save Sale</button>
+        </div>
+    {{ form_end(form) }}
+</div>
+{% include '_pg_styles.html.twig' %}
 {% endblock %}

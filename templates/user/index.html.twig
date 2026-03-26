@@ -1,0 +1,119 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}User Management{% endblock %}
+{% block page_title %}👥 User Management{% endblock %}
+
+{% block page_content %}
+
+{% for msg in app.flashes('success') %}
+    <div class="um-flash">{{ msg }}</div>
+{% endfor %}
+
+<div class="um-header">
+    <div>
+        <p class="um-sub">Manage all registered users and their access.</p>
+    </div>
+    <a href="{{ path('user_new') }}" class="um-btn-add">➕ Add User</a>
+</div>
+
+<div class="um-table-wrap">
+    <table class="um-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Email</th>
+                <th>Roles</th>
+                <th>Status</th>
+                <th>Joined</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for user in users %}
+            <tr>
+                <td>{{ user.id }}</td>
+                <td>
+                    <div class="um-user">
+                        <div class="um-avatar">{{ user.email|first|upper }}</div>
+                        <span>{{ user.email }}</span>
+                    </div>
+                </td>
+                <td>
+                    {% for role in user.roles %}
+                        <span class="um-role">{{ role|replace({'ROLE_': ''})|title }}</span>
+                    {% endfor %}
+                </td>
+                <td>
+                    <span class="um-status um-status--{{ user.status }}">
+                        {{ user.status|title }}
+                    </span>
+                </td>
+                <td>{{ user.createdAt ? user.createdAt|date('M d, Y') : '—' }}</td>
+                <td class="um-actions">
+                    {# Toggle status #}
+                    <form method="post" action="{{ path('user_toggle_status', {id: user.id}) }}" style="display:inline">
+                        <input type="hidden" name="_token" value="{{ csrf_token('toggle' ~ user.id) }}">
+                        <button type="submit" class="um-btn um-btn--toggle"
+                            title="{{ user.status == 'active' ? 'Deactivate' : 'Activate' }}">
+                            {{ user.status == 'active' ? '🔒 Deactivate' : '✅ Activate' }}
+                        </button>
+                    </form>
+                    {# Delete — prevent self-delete #}
+                    {% if user.id != app.user.id %}
+                    <form method="post" action="{{ path('user_delete', {id: user.id}) }}" style="display:inline"
+                          onsubmit="return confirm('Delete this user?')">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ user.id) }}">
+                        <button type="submit" class="um-btn um-btn--delete">🗑 Delete</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="6" class="um-empty">No users found.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<style>
+.um-flash { background:#dcfce7; color:#166534; border-radius:8px; padding:.7rem 1rem; margin-bottom:1rem; font-size:.9rem; }
+
+.um-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:1.2rem; }
+.um-sub { margin:0; color:#6b7280; font-size:.9rem; }
+
+.um-btn-add {
+    background:#0b3027; color:#fff; padding:.6rem 1.2rem;
+    border-radius:8px; text-decoration:none; font-weight:600; font-size:.875rem;
+    transition:background .2s;
+}
+.um-btn-add:hover { background:#0fa37f; }
+
+.um-table-wrap { background:#fff; border:1.5px solid #e5e7eb; border-radius:14px; overflow:hidden; }
+
+.um-table { width:100%; border-collapse:collapse; font-size:.875rem; }
+.um-table th { background:#f9fafb; color:#6b7280; font-size:.75rem; text-transform:uppercase; letter-spacing:.05em; padding:.75rem 1rem; text-align:left; border-bottom:1px solid #e5e7eb; }
+.um-table td { padding:.75rem 1rem; border-bottom:1px solid #f3f4f6; color:#111827; vertical-align:middle; }
+.um-table tr:last-child td { border-bottom:none; }
+.um-table tr:hover td { background:#f9fafb; }
+
+.um-user { display:flex; align-items:center; gap:.6rem; }
+.um-avatar { width:32px; height:32px; border-radius:50%; background:#0b3027; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:.9rem; flex-shrink:0; }
+
+.um-role { display:inline-block; background:#e0f2fe; color:#0369a1; padding:.15rem .55rem; border-radius:20px; font-size:.72rem; font-weight:600; margin-right:.25rem; }
+
+.um-status { display:inline-block; padding:.2rem .65rem; border-radius:20px; font-size:.75rem; font-weight:600; }
+.um-status--active   { background:#dcfce7; color:#166534; }
+.um-status--inactive { background:#fee2e2; color:#991b1b; }
+
+.um-actions { display:flex; gap:.4rem; flex-wrap:wrap; }
+
+.um-btn { padding:.3rem .75rem; border-radius:6px; border:none; cursor:pointer; font-size:.78rem; font-weight:600; font-family:inherit; transition:background .2s; }
+.um-btn--toggle { background:#f3f4f6; color:#374151; }
+.um-btn--toggle:hover { background:#e5e7eb; }
+.um-btn--delete { background:#fee2e2; color:#991b1b; }
+.um-btn--delete:hover { background:#fecaca; }
+
+.um-empty { text-align:center; color:#9ca3af; padding:2rem !important; }
+</style>
+
+{% endblock %}

@@ -1,38 +1,107 @@
 {% extends 'base.html.twig' %}
-
 {% block title %}Products{% endblock %}
-{% block page_title %}📦 Product Management{% endblock %}
+{% block page_title %}Products{% endblock %}
 
 {% block page_content %}
-<div class="page-header">
-    <a href="{{ path('product_new') }}" class="btn">➕ Add New Product</a>
+{% for msg in app.flashes('success') %}<div class="pg-flash">{{ msg }}</div>{% endfor %}
+
+<div class="pg-header">
+    <p class="pg-sub">Manage your product catalogue.</p>
+    <a href="{{ path('product_new') }}" class="pg-btn-add">➕ Add New Product</a>
 </div>
 
-<table>
-    <thead>
-        <tr>
-            <th>ID</th>
-            <th>Name</th>
-            <th>Description</th>
-            <th>Price</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-    {% for product in products %}
-        <tr>
-            <td>{{ product.id }}</td>
-            <td>{{ product.name }}</td>
-            <td>{{ product.description }}</td>
-            <td>₱{{ product.price|number_format(2) }}</td>
-            <td>
-                <a href="{{ path('product_edit', {'id': product.id}) }}" class="btn btn-sm">✏️ Edit</a>
-                {{ include('product/_delete_form.html.twig') }}
-            </td>
-        </tr>
-    {% else %}
-        <tr><td colspan="5">No products found.</td></tr>
-    {% endfor %}
-    </tbody>
-</table>
+<div class="prod-grid">
+{% for product in products %}
+    {% set stock = stockMap[product.id] ?? null %}
+    {% set isLow = stock and stock.quantity <= stock.reorderLevel %}
+    <div class="prod-card">
+        <div class="prod-card__img">
+            {% if product.imageName %}
+                <img src="{{ asset('uploads/products/' ~ product.imageName) }}" alt="{{ product.name }}">
+            {% else %}
+                <div class="prod-card__no-img">📦</div>
+            {% endif %}
+            {% if isLow %}
+                <span class="prod-card__badge prod-card__badge--low">⚠️ Low Stock</span>
+            {% endif %}
+        </div>
+        <div class="prod-card__body">
+            <h3 class="prod-card__name">{{ product.name }}</h3>
+            <p class="prod-card__desc">{{ product.description|default('No description.')|slice(0,60) }}{{ product.description|length > 60 ? '…' : '' }}</p>
+            <div class="prod-card__meta">
+                <span class="prod-card__price">₱{{ product.price|number_format(2) }}</span>
+                <span class="prod-card__qty {% if product.quantity == 0 %}prod-card__qty--zero{% endif %}">
+                    {{ product.quantity }} in stock
+                </span>
+            </div>
+        </div>
+        <div class="prod-card__actions">
+            <a href="{{ path('product_show', {id: product.id}) }}" class="pg-btn pg-btn--edit">👁 View</a>
+            <a href="{{ path('product_edit', {id: product.id}) }}" class="pg-btn pg-btn--edit">✏️ Edit</a>
+            {{ include('product/_delete_form.html.twig') }}
+        </div>
+    </div>
+{% else %}
+    <p class="pg-empty" style="padding:2rem 0">No products found. <a href="{{ path('product_new') }}">Add one now.</a></p>
+{% endfor %}
+</div>
+
+{% include '_pg_styles.html.twig' %}
+<style>
+.prod-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1.25rem;
+}
+
+.prod-card {
+    background: #fff;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: box-shadow 0.2s;
+}
+.prod-card:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.09); }
+
+.prod-card__img {
+    position: relative;
+    height: 160px;
+    background: #f3f4f6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+.prod-card__img img { width: 100%; height: 100%; object-fit: cover; }
+.prod-card__no-img  { font-size: 3rem; color: #d1d5db; }
+
+.prod-card__badge {
+    position: absolute;
+    top: 0.5rem; right: 0.5rem;
+    padding: .2rem .6rem;
+    border-radius: 20px;
+    font-size: .72rem;
+    font-weight: 700;
+}
+.prod-card__badge--low { background: #fef3c7; color: #92400e; }
+
+.prod-card__body { padding: 1rem; flex: 1; display: flex; flex-direction: column; gap: 0.35rem; }
+.prod-card__name { margin: 0; font-size: 1rem; font-weight: 700; color: #0b3027; }
+.prod-card__desc { margin: 0; font-size: .8rem; color: #6b7280; line-height: 1.4; }
+
+.prod-card__meta { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: .5rem; }
+.prod-card__price { font-weight: 700; color: #0fa37f; font-size: .95rem; }
+.prod-card__qty   { font-size: .78rem; color: #6b7280; background: #f3f4f6; padding: .15rem .5rem; border-radius: 20px; }
+.prod-card__qty--zero { background: #fee2e2; color: #991b1b; }
+
+.prod-card__actions {
+    display: flex;
+    gap: .4rem;
+    padding: .75rem 1rem;
+    border-top: 1px solid #f3f4f6;
+    flex-wrap: wrap;
+}
+</style>
 {% endblock %}
